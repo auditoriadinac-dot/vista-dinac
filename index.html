@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- auto-refresh desactivado: se usa recarga suave via JS -->
+<meta http-equiv="refresh" content="300">
 <title>Vista Rapida - Productividad y Viajes</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
@@ -41,20 +41,14 @@ input[type=text]{padding:7px 10px;border:1px solid #ccd;border-radius:8px;font-s
 </style></head><body>
 <header>
   <h1>&#9889; Vista R&aacute;pida &mdash; Productividad &amp; Viajes</h1>
-  <div class="sub">Actualizado: 2026-12-07 12:00:05 &nbsp;|&nbsp; <span id="cntdwn"></span></div>
+  <div class="sub">Actualizado: 2026-12-07 12:00:33 <!--VRVER=2boton--></div>
 </header>
 <div class="wrap">
-  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:18px">
-  <div class="kpis" style="margin-bottom:0;flex:0 0 auto">
+  <div class="kpis">
     <div class="kpi"><div class="v" id="k-prod" style="color:#1E8449">0</div><div class="l">Producci&oacute;n hoy (tareas terminadas)</div></div>
     <div class="kpi"><div class="v" id="k-ope" style="color:#2F5597">0</div><div class="l">Operarios activos</div></div>
     <div class="kpi"><div class="v" id="k-tph" style="color:#B9770E">0</div><div class="l">Tareas/hora (prom.)</div></div>
     <div class="kpi"><div class="v" id="k-via" style="color:#7D3C98">0</div><div class="l">Viajes activos</div></div>
-  </div>
-  <div class="kpi" style="flex:1;min-width:320px;padding:14px 18px">
-    <div style="font-size:13px;font-weight:800;color:#C0392B;margin-bottom:8px">&#128683; Top 10 productos con mayor quiebre de stock</div>
-    <div id="top10-quiebre" style="font-size:12px;color:#444">Calculando...</div>
-  </div>
   </div>
 
   <div class="card">
@@ -65,33 +59,36 @@ input[type=text]{padding:7px 10px;border:1px solid #ccd;border-radius:8px;font-s
       <button id="btnDesp"  class="tgl" onclick="setEstadoFiltro('despachada')">Solo despachados</button>
     </div>
     <div id="resumen" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px"></div>
-    <table><thead><tr id="via-hdr">
-      <th onclick="setSortV('viaje',1)" title="Ordenar por viaje">Viaje ↕</th><th>OLA</th><th title="Anden / ubicacion final de consolidacion">And&eacute;n</th><th onclick="setSortV('ruta',1)" title="Ordenar por ruta">Ruta ↕</th><th onclick="setSortV('desp',-1)" title="Mayor cantidad despachada primero">Desp ↕</th><th onclick="setSortV('pickd',-1)" title="Mayor cantidad pickeada primero">Pickd ↕</th>
-      <th onclick="setSortV('npick',-1)" title="Mayor cantidad en picking primero">Pick. ↕</th><th onclick="setSortV('crea',-1)" title="Mayor cantidad creada primero">Crea ↕</th>
-      <th title="Cantidad de ID OS"># OS</th><th onclick="setSortV('ord',-1)" title="Ordenar por unidades">Ordenado ↕</th><th onclick="setSortV('asig',1)" title="Menor % asignado primero (mas quiebre)">% Asig ↕</th><th onclick="setSortV('pick_pct',1)" title="Menor % pickeado primero">% Pick ↕</th><th onclick="setSortV('quiebre',-1)" title="Mayor % quiebre primero — clic para ver los más críticos">% Quiebre ↕</th><th title="Tareas finalizadas / total (como el WMS)">% Avance</th><th title="Tareas: Picking (niv 10-20) / Altura (niv 30-70)">Pick / Altura</th><th onclick="setSortV('estado',1)" title="Ordenar por estado">Estado ↕</th><th>Alerta</th>
+    <table><thead><tr>
+      <th>Viaje</th><th>OLA</th><th title="Anden / ubicacion final de consolidacion">And&eacute;n</th><th>Ruta</th><th title="Cantidad de ID OS"># OS</th>
+      <th title="OS creadas">Crea</th><th title="OS en picking">Pick.</th>
+      <th title="OS pickeadas">Pickd</th><th title="OS despachadas">Desp</th>
+      <th>Ordenado</th><th>% Asig</th><th>% Pick</th><th title="Tareas finalizadas / total (como el WMS)">% Avance</th><th title="Tareas: Picking (niv 10-20) / Altura (niv 30-70)">Pick / Altura</th><th>Estado</th><th>Alerta</th>
     </tr></thead><tbody id="tb-via"></tbody></table>
     <div class="muted" style="margin-top:8px">&#128680; <b>Alerta</b>: el viaje tiene OS <b>despachadas</b> y a la vez OS aún <b>pickeadas</b> (sin despachar) &mdash; despacho parcial. Clic en un viaje para ver el detalle por línea.</div>
     <div class="muted" style="margin-top:8px">Clic en un viaje para ver el detalle por l&iacute;nea de producto y por zona.</div>
   </div>
+
   <div class="card">
-    <h2>&#128101; Operarios &mdash; producci&oacute;n de hoy</h2>
-    <table><thead><tr>
+    <h2 style="display:flex;align-items:center;justify-content:space-between">
+      <span>&#128101; Operarios &mdash; producci&oacute;n de hoy</span>
+      <button id="btnOpe" class="tgl" style="border-radius:8px;font-size:12px;padding:5px 12px" onclick="toggleOpe()">Ocultar</button>
+    </h2>
+    <table id="tbl-ope"><thead><tr>
       <th>Operario</th><th>Terminadas hoy</th><th>En ejecuci&oacute;n</th><th>Pendientes</th>
       <th>Horas</th><th>Tareas/hora</th><th>Tiempo muerto</th><th>Estado</th>
     </tr></thead><tbody id="tb-ope"></tbody></table>
   </div>
-
 </div>
 
 <script>
-var D = {"prod_total": 0, "operarios": [], "viajes": [], "updated": "2026-12-07 12:00:05"};
+var D = {"prod_total": 0, "operarios": [], "viajes": [], "updated": "2026-12-07 12:00:33"};
 
 function fmt(n){return (n||0).toLocaleString('es-CL');}
 function pct(a,b){return b>0?Math.round(a/b*100):0;}
 function color(p){return p>=90?'#1E8449':p>=60?'#B9770E':'#C0392B';}
 function barHtml(a,b){var p=pct(a,b);return '<div class="bar"><div class="track"><div class="fill" style="width:'+Math.min(p,100)+'%;background:'+color(p)+'"></div></div><span class="pct" style="color:'+color(p)+'">'+p+'%</span></div>';}
 function avanceHtml(p,fin,tot){p=p||0;var c=color(p);return '<div class="bar" title="'+fmt(fin||0)+' / '+fmt(tot||0)+' tareas"><div class="track"><div class="fill" style="width:'+Math.min(p,100)+'%;background:'+c+'"></div></div><span class="pct" style="color:'+c+'">'+p+'%</span></div>';}
-function quiebreHtml(qOrd,total){if(!total)return '<span style="color:#ccd">—</span>';var p=Math.round(qOrd/total*100);if(p===0)return '<span style="color:#1E8449;font-weight:700">0%</span>';var col=p>=30?'#C0392B':p>=10?'#B9770E':'#B9770E';return '<span style="color:'+col+';font-weight:800">'+p+'% <small>('+fmt(qOrd)+'u)</small></span>';}
 
 // KPIs
 document.getElementById('k-prod').textContent=fmt(D.prod_total);
@@ -111,6 +108,22 @@ tbo.innerHTML=D.operarios.map(function(o){
   return '<tr><td>'+o.user+'</td><td><b>'+fmt(o.term)+'</b></td><td>'+fmt(o.ejec)+'</td><td>'+fmt(o.pend)+'</td><td>'+o.hrs+'</td><td>'+o.tph+'</td><td>'+idleTxt+'</td><td>'+estado+'</td></tr>';
 }).join('') || '<tr><td colspan=8 class=muted>Sin actividad hoy.</td></tr>';
 
+// Ocultar/mostrar la tabla de operarios (recuerda la eleccion)
+var opeOculto=false;
+try{ opeOculto = localStorage.getItem('vr_opeOculto')==='1'; }catch(e){}
+function aplicarOpe(){
+  var t=document.getElementById('tbl-ope'), b=document.getElementById('btnOpe');
+  if(!t||!b) return;
+  t.style.display = opeOculto ? 'none' : '';
+  b.textContent = opeOculto ? 'Mostrar' : 'Ocultar';
+}
+function toggleOpe(){
+  opeOculto=!opeOculto;
+  try{ localStorage.setItem('vr_opeOculto', opeOculto?'1':'0'); }catch(e){}
+  aplicarOpe();
+}
+aplicarOpe();
+
 var EST_LBL = {creada:'Creada', en_picking:'En picking', pickeada:'Pickeada', despachada:'Despachada', cancelada:'Cancelada'};
 var EST_COL = {creada:'#7f8c8d', en_picking:'#2F5597', pickeada:'#B9770E', despachada:'#1E8449', cancelada:'#C0392B'};
 
@@ -124,52 +137,6 @@ function setEstadoFiltro(v){
 }
 
 // Viajes (tabla unica: control de OS + estado + % de llenado)
-function renderTop10(){
-  // Acumular quiebre por producto en todos los viajes visibles (no despachados)
-  var map={};
-  D.viajes.forEach(function(v){
-    if(v.estado_cat==='despachada'||v.estado_cat==='cancelada') return;
-    v.lineas.forEach(function(l){
-      if(!l.ord||l.ord<=0) return;
-      var q=l.ord-(l.asig||0); // unidades sin asignar
-      if(q<=0) return;
-      var key=l.sku+'|'+l.prod;
-      if(!map[key]) map[key]={sku:l.sku,prod:l.prod,q:0,ord:0};
-      map[key].q+=q;
-      map[key].ord+=l.ord;
-    });
-  });
-  var items=Object.values(map).filter(function(x){return x.q>0;});
-  items.sort(function(a,b){return b.q-a.q;});
-  var top=items.slice(0,10);
-  var el=document.getElementById('top10-quiebre');
-  if(!el) return;
-  if(!top.length){ el.innerHTML='<span style="color:#1E8449;font-weight:700">&#10003; Sin quiebres activos</span>'; return; }
-  var html='<table style="width:100%;border-collapse:collapse">'
-    +'<tr style="color:#999;font-size:11px"><th style="text-align:left;padding:1px 4px">SKU</th><th style="text-align:left;padding:1px 4px">Producto</th><th style="text-align:right;padding:1px 4px">Sin asig.</th><th style="text-align:right;padding:1px 4px">% Quiebre</th></tr>';
-  top.forEach(function(x,i){
-    var pct=Math.round(x.q/x.ord*100);
-    var col=pct>=50?'#C0392B':pct>=20?'#B9770E':'#7D6608';
-    var bg=i%2===0?'#fff':'#fafafa';
-    var prod=x.prod.length>35?x.prod.substring(0,33)+'…':x.prod;
-    html+='<tr style="background:'+bg+'">';
-    html+='<td style="padding:2px 4px;color:#555;font-size:11px">'+x.sku+'</td>';
-    html+='<td style="padding:2px 4px;font-weight:600">'+prod+'</td>';
-    html+='<td style="padding:2px 4px;text-align:right;color:'+col+';font-weight:700">'+fmt(x.q)+'u</td>';
-    html+='<td style="padding:2px 4px;text-align:right;color:'+col+';font-weight:800">'+pct+'%</td>';
-    html+='</tr>';
-  });
-  html+='</table>';
-  el.innerHTML=html;
-}
-var vSortKey=null, vSortDir=1;
-function setSortV(key,defDir){
-  if(vSortKey===key){ vSortDir=-vSortDir; }
-  else { vSortKey=key; vSortDir=defDir; }
-  // resaltar columna activa
-  document.querySelectorAll("#via-hdr th").forEach(function(t){t.style.background=t.onclick&&t.getAttribute("onclick")&&t.getAttribute("onclick").indexOf("'"+key+"'")>=0?"#1a2d4d":"";});
-  renderViajes();
-}
 function renderViajes(){
   var f=(document.getElementById('filtro').value||'').toLowerCase();
   var tb=document.getElementById('tb-via');
@@ -181,38 +148,16 @@ function renderViajes(){
     if(!f) return true;
     return (v.viaje+' '+v.olas.join(' ')+' '+(v.anden||'')+' '+v.cliente+' '+v.ruta).toLowerCase().indexOf(f)>=0;
   });
-  // Orden: si hay columna activa, ordenar por ella; si no, orden por defecto
+  // Orden: despachados primero, luego en proceso, y al final los sin ola (creada)
   var ORD_EST={despachada:0, en_picking:1, pickeada:2, creada:3, cancelada:4};
-  if(vSortKey){
-    rows.sort(function(a,b){
-      var ea=a.os_estados||{}, eb=b.os_estados||{};
-      var va,vb;
-      if(vSortKey==='viaje'){ va=a.viaje||""; vb=b.viaje||""; return vSortDir*(va<vb?-1:va>vb?1:0); }
-      if(vSortKey==='ruta'){ va=a.ruta||""; vb=b.ruta||""; return vSortDir*(va<vb?-1:va>vb?1:0); }
-      if(vSortKey==='estado'){ va=ORD_EST[a.estado_cat]||0; vb=ORD_EST[b.estado_cat]||0; return vSortDir*(va-vb); }
-      if(vSortKey==='desp'){ va=ea.despachada||0; vb=eb.despachada||0; return vSortDir*(va-vb); }
-      if(vSortKey==='pickd'){ va=ea.pickeada||0; vb=eb.pickeada||0; return vSortDir*(va-vb); }
-      if(vSortKey==='npick'){ va=ea.en_picking||0; vb=eb.en_picking||0; return vSortDir*(va-vb); }
-      if(vSortKey==='crea'){ va=ea.creada||0; vb=eb.creada||0; return vSortDir*(va-vb); }
-      if(vSortKey==='ord'){ return vSortDir*((a.ord||0)-(b.ord||0)); }
-      if(vSortKey==='asig'){ return vSortDir*(pct(a.asig,a.ord)-pct(b.asig,b.ord)); }
-      if(vSortKey==='pick_pct'){ return vSortDir*(pct(a.pick,a.ord)-pct(b.pick,b.ord)); }
-      if(vSortKey==='quiebre'){ 
-        var qa=a.ord>0?Math.round((a.ord_quiebre||0)/a.ord*100):0;
-        var qb=b.ord>0?Math.round((b.ord_quiebre||0)/b.ord*100):0;
-        return vSortDir*(qa-qb);
-      }
-      return 0;
-    });
-  } else {
-    rows.sort(function(a,b){
-      var da=(ORD_EST[a.estado_cat]!==undefined?ORD_EST[a.estado_cat]:3);
-      var db=(ORD_EST[b.estado_cat]!==undefined?ORD_EST[b.estado_cat]:3);
-      if(da!==db) return da-db;
-      if(a.estado_cat==='despachada') return (b.desp_ts||0) - (a.desp_ts||0);
-      return pct(b.pick,b.ord) - pct(a.pick,a.ord);
-    });
-  }
+  rows.sort(function(a,b){
+    var da=(ORD_EST[a.estado_cat]!==undefined?ORD_EST[a.estado_cat]:3);
+    var db=(ORD_EST[b.estado_cat]!==undefined?ORD_EST[b.estado_cat]:3);
+    if(da!==db) return da-db;
+    // Despachados: por hora de despacho (mas reciente arriba)
+    if(a.estado_cat==='despachada') return (b.desp_ts||0) - (a.desp_ts||0);
+    return pct(b.pick,b.ord) - pct(a.pick,a.ord);   // resto: mas avance arriba
+  });
 
   // ---- Resumen acumulado (sobre lo visible) ----
   var tOrd=0,tAsig=0,tPick=0, nLin=0,l100=0,lParc=0,l0=0, vDesp=0, nAl=0, vCanc=0, osCanc=0;
@@ -239,7 +184,6 @@ function renderViajes(){
     + chip(fmt(lParc),'L&iacute;neas parciales','#B9770E')
     + chip(vDesp+' / '+rows.length,'Viajes despachados','#7D3C98');
 
-  renderTop10();
   tb.innerHTML=rows.map(function(v,i){
     var e=v.os_estados||{};
     function c(n){return n?fmt(n):'<span style="color:#ccd">&mdash;</span>';}
@@ -257,46 +201,27 @@ function renderViajes(){
       +'<td><b>'+v.viaje+'</b></td><td>'+v.olas.join(', ')+'</td>'
       +'<td>'+(v.anden?('<span style="font-weight:700;color:#7D3C98">'+v.anden+'</span>'):'<span style="color:#ccd">&mdash;</span>')+'</td>'
       +'<td>'+v.ruta+'</td>'
-      +'<td style="text-align:center;color:#1E8449;font-weight:800"><b>'+c(e.despachada)+'</b></td>'
-      +'<td style="text-align:center;color:#B9770E">'+c(e.pickeada)+'</td>'
-      +'<td style="text-align:center;color:#2F5597">'+c(e.en_picking)+'</td>'
-      +'<td style="text-align:center">'+c(e.creada)+'</td>'
       +'<td style="text-align:center"><b>'+fmt(v.os_count||0)+'</b></td>'
+      +'<td style="text-align:center">'+c(e.creada)+'</td>'
+      +'<td style="text-align:center;color:#2F5597">'+c(e.en_picking)+'</td>'
+      +'<td style="text-align:center;color:#B9770E">'+c(e.pickeada)+'</td>'
+      +'<td style="text-align:center;color:#1E8449">'+c(e.despachada)+'</td>'
       +'<td>'+fmt(v.ord)+'</td>'
       +'<td>'+barHtml(v.asig,v.ord)+'</td><td>'+barHtml(v.pick,v.ord)+'</td>'
-      +'<td>'+quiebreHtml(v.ord_quiebre||0, v.ord)+'</td>'
       +'<td>'+avanceHtml(v.avance, v.tar_fin, v.tar_total)+'</td>'
       +'<td style="text-align:center;font-size:11px"><span style="color:#2F5597;font-weight:700">'+fmt(v.tar_pick||0)+'</span> / <span style="color:#C0392B;font-weight:700">'+fmt(v.tar_alt||0)+'</span></td>'
       +'<td>'+estTag+'</td>'
       +'<td style="text-align:center">'+alerta+'</td></tr>';
     var zonas=v.zonas.map(function(z){return '<span class="z">'+z.zona+': '+pct(z.pick,z.ord)+'%</span>';}).join(' ');
-    var lins=v.lineas.slice().sort(function(a,b){var qa=(a.ord>0&&a.asig===0)?0:1,qb=(b.ord>0&&b.asig===0)?0:1;if(qa!==qb)return qa-qb;if(a.zona<b.zona)return -1;if(a.zona>b.zona)return 1;if(a.prod<b.prod)return -1;if(a.prod>b.prod)return 1;return 0;});
-    var lin='<table><thead><tr><th>SKU</th><th>Producto</th><th>Zona</th><th>Ord</th><th>Asig</th><th>Pick</th><th>% Pick</th><th></th></tr></thead><tbody>'
-      +lins.map(function(l){var isQ=(l.ord>0&&l.asig===0);var bg=isQ?' style="background:#FDEDEC;border-left:4px solid #C0392B"':'';var qTag=isQ?'<span class="tag" style="background:#C0392B;color:#fff">QUIEBRE</span>':'';return '<tr'+bg+'><td>'+l.sku+'</td><td>'+l.prod+'</td><td>'+l.zona+'</td><td>'+l.ord+'</td><td>'+l.asig+'</td><td>'+l.pick+'</td><td style="color:'+color(pct(l.pick,l.ord))+';font-weight:700">'+pct(l.pick,l.ord)+'%</td><td>'+qTag+'</td></tr>';}).join('')
+    var lin='<table><thead><tr><th>SKU</th><th>Producto</th><th>Zona</th><th>Ord</th><th>Asig</th><th>Pick</th><th>% Pick</th></tr></thead><tbody>'
+      +v.lineas.map(function(l){return '<tr><td>'+l.sku+'</td><td>'+l.prod+'</td><td>'+l.zona+'</td><td>'+l.ord+'</td><td>'+l.asig+'</td><td>'+l.pick+'</td><td style="color:'+color(pct(l.pick,l.ord))+';font-weight:700">'+pct(l.pick,l.ord)+'%</td></tr>';}).join('')
       +'</tbody></table>';
-    var det='<tr class="detail" id="det'+i+'" style="display:none"><td colspan=17>'
+    var det='<tr class="detail" id="det'+i+'" style="display:none"><td colspan=16>'
       +'<div style="margin-bottom:8px"><b>Por zona:</b> '+zonas+'</div>'+lin+'</td></tr>';
     return main+det;
-  }).join('') || '<tr><td colspan=17 class=muted>Sin viajes en el rango.</td></tr>';
+  }).join('') || '<tr><td colspan=16 class=muted>Sin viajes en el rango.</td></tr>';
 }
 function toggle(i){var d=document.getElementById('det'+i);if(d)d.style.display=d.style.display==='none'?'':'none';}
 renderViajes();
-
-// ---- Recarga suave cada 5 min (sin parpadeo de pantalla en blanco) ----
-(function(){
-  var INTERVAL = 300; // segundos
-  var remaining = INTERVAL;
-  var el = document.getElementById('cntdwn');
-  function tick(){
-    remaining--;
-    if(el){
-      var m=Math.floor(remaining/60), s=remaining%60;
-      el.textContent = 'Prox. actualiz en: ' + m + ':' + (s<10?'0':'')+s;
-    }
-    if(remaining <= 0){ location.reload(); }
-  }
-  setInterval(tick, 1000);
-  if(el) el.textContent = 'Prox. actualiz en: 5:00';
-})();
 </script>
 </body></html>
